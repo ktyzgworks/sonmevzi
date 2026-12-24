@@ -441,3 +441,35 @@ function dongu(t){requestAnimationFrame(dongu);const ms=t-son,dt=Math.min(.05,ms
  for(const k in SESLER)is.push(indir(SESLER[k]).then(b=>sesCoz(k,b)).catch(e=>console.warn('ses yok',k)).then(say));await Promise.all(is);await Promise.race([document.fonts.load('20px Sablon','ŞĞaı'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});kur();anaMenu();requestAnimationFrame(dongu)}
  catch(e){console.error(e);$('yazi').textContent='Yüklenemedi: '+(e.message||'dosya')+'. İnternet bağlantını kontrol edip sayfayı yenile.'}})();
 </script></body></html>
+<script>
+// ================= XBOX EKİ: kol modu, imleçle yedek oynanış, geri tuşu koruması =================
+(()=>{const q=new URLSearchParams(location.search);let kay=0;try{if(q.get('xbox'))localStorage.setItem('sonmevzi3_xbox',q.get('xbox'));kay=localStorage.getItem('sonmevzi3_xbox')=='1'}catch(e){}
+if(!/Xbox/i.test(navigator.userAgent)&&!kay&&q.get('xbox')!='1')return;
+let imlec=false,onay=false,kolT=-9e9,ix=innerWidth/2,iy=innerHeight/2,yol=0,basT=0,asagi=false,uyari=false,tuzak=false;
+document.body.style.touchAction='none';addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+kitle=function(){};
+// Grafik ayarı baştan sabit, oyun ortasında değişmez
+const kur0=kur,dus0=kaliteDus;kur=function(){kur0();dus0()};kaliteDus=function(){};
+$('sahne').addEventListener('webglcontextrestored',()=>location.reload());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+// B (geri) sayfadan çıkarmaz, mola verir
+addEventListener('mousedown',()=>{if(!tuzak){tuzak=true;history.pushState(1,'')}basT=.3},true);addEventListener('popstate',()=>{tuzak=false;if(durum=='oyun')mola()});
+addEventListener('beforeunload',e=>{if(durum=='oyun'){e.preventDefault();e.returnValue=''}});
+// Kol: RT, RB veya A ateş, LT, LB veya X top, yön tuşu aşağı mola
+const oku0=kolOku;kolOku=function(){const r=oku0(),b=i=>!!kol&&!!kol.buttons[i]&&(kol.buttons[i].pressed||kol.buttons[i].value>.3),d=b(13);r.bas[9]=d&&!asagi;asagi=d;
+ if(durum=='oyun'){r.rt=r.rt||b(5)||b(0);r.lt=r.lt||b(4)||b(2)}
+ if(r.x||r.y||r.rt||r.lt||d||r.bas[0]){kolT=performance.now();yol=0;if(imlec||!onay2){imlec=false;onay=false;onay2=true;durumYaz()}}return r};
+let onay2=false;
+addEventListener('mousemove',e=>{ix=e.clientX;iy=e.clientY;if(performance.now()-kolT<500){yol=0;return}yol+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);if(yol>12&&!imlec){imlec=true;onay2=true;durumYaz();if(durum=='oyun'&&!onay){uyari=true;mola();uyari=false}}});
+// Gezinme modunda nişan: imlecin ekrandaki yeri bakış yönüdür
+const nisan0=nisanAl;nisanAl=function(dt,k){fare.x=fare.y=0;if(!imlec){nisan0(dt,k);kolda=true;return}
+ let a=-(ix/innerWidth*2-1)*1.45,b=.42-iy/innerHeight*.95;a=sik(a,-1.4,1.4);b=sik(b,-.5,.95);const f=Math.min(1,dt*14);yaw+=(a-yaw)*f;pit+=(b-pit)*f;kolda=true;
+ const h=hedefBul(yon());if(h&&h.aci<.03){const v=h.c.clone().sub(P);yaw+=(Math.atan2(-v.x,-v.z)-yaw)*.35;pit+=(Math.atan2(v.y,Math.hypot(v.x,v.z))-pit)*.35}
+ if(basT>0){basT-=dt;k.rt=true}
+ if((fare.sol||k.rt)&&topB<=0&&mermi>0){const t=sertVur(P,yon());if(t&&t.u<130&&(t.tur=='tank'&&t.t.d!='olu'||t.tur=='tekne'&&mermi>4&&(t.t.n>0||t.t.tank)))k.lt=true}};
+const oyna0=oyna;oyna=function(){if(imlec)onay=true;oyna0();kolda=true;basT=0};
+const bas0=dalgaBasla;dalgaBasla=function(){bas0();if(dalga==0)msj2=imlec?'A ateş, top kendiliğinden atılır':'RT ateş, LT top'};
+const YOL='☰ tuşunu 2-3 saniye basılı tut, "Use game controls" (oyun kontrolleri) seç.';
+function durumYaz(){$('yardim').innerHTML=(imlec?'<b style="color:#8e2417">KOL GEZİNME MODUNDA.</b> '+YOL+'<br>Olmazsa böyle de oynanır: çubuk nişan, A ateş, top kendiliğinden.':onay2?'<b style="color:#46512f">KOL HAZIR.</b> A ile başla.<br>Çubuk nişan, RT ateş, LT top, yön tuşu aşağı mola':'Çubuğu oynat, kolu tanıyayım.<br>İmleç oynuyorsa: '+YOL)}
+const menu0=menu;menu=function(b,y,d,a,g){if(uyari){b='KOL MODU DEĞİŞTİ';y='Oyunu durdurdum, acele etme.'}menu0(b,y,d,a,g);$('yardim').style.display='';durumYaz()};
+if(durum!='yukle')durumYaz()})();
+</script>
